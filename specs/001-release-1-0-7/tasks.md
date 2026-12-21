@@ -18,7 +18,7 @@
 ## Publicação (US4)
 - [x] T010 README, CHANGELOG, VERSIONS
 - [x] T011 `dev`, `main`, tag `v1.0.7`; conferir clone sem login (quickstart D)
-- [ ] T012 Atualizar a `ia-wsl` sem reiniciar o Omnigent e verificar
+- [x] T012 Atualizar a `ia-wsl` sem reiniciar o Omnigent e verificar
 
 ## Resultados (2026-12-21)
 - Distro nova (`ia-wsl-107`), com a `ia-wsl` rodando: `TUDO OK`, serviços ativos; `-Update` também.
