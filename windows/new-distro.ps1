@@ -122,12 +122,14 @@ if (-not $installed) {
   } finally { if (-not $RootfsPath) { Remove-Item -Force -ErrorAction SilentlyContinue $tmp } }
 }
 
-# UID 4000 (nao 1000): distros WSL compartilham o cgroup da VM; dois systemd com o mesmo UID colidem (user@UID.service falha).
+# UID sorteado (nunca 1000): distros WSL compartilham o cgroup da VM; dois systemd com o mesmo UID
+# colidem (user@UID.service falha), inclusive entre duas distros criadas por este script.
+$uid4 = Get-Random -Minimum 4001 -Maximum 60000
 # O nome vai em base64 (UTF-8) e e decodificado no Linux: nada interpolado em shell.
 $fnB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($FullName))
-$mkUser = 'U="$1"; FN="$(printf %s "$2" | base64 -d)"; id "$U" >/dev/null 2>&1 || { useradd -m -u 4000 -s /bin/bash -G sudo -c "$FN" "$U" && echo "$U ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/$U" && chmod 440 "/etc/sudoers.d/$U"; }'
+$mkUser = 'U="$1"; N="$3"; FN="$(printf %s "$2" | base64 -d)"; id "$U" >/dev/null 2>&1 || { useradd -m -u "$N" -s /bin/bash -G sudo -c "$FN" "$U" && echo "$U ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/$U" && chmod 440 "/etc/sudoers.d/$U"; }'
 $mkB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($mkUser))  # sem aspas no argv (PS 5.1 as perde)
-Invoke-Wsl -d $Name -u root -- bash -c "echo $mkB64 | base64 -d | bash -s -- $User $fnB64"
+Invoke-Wsl -d $Name -u root -- bash -c "echo $mkB64 | base64 -d | bash -s -- $User $fnB64 $uid4"
 Invoke-Wsl -d $Name -u root -- bash -c "printf '[user]\ndefault=$User\n' >> /etc/wsl.conf"
 
 Copy-RepoToDistro $Name

@@ -73,7 +73,15 @@ ln -sf "$UD/omnigent.service" "$UD/default.target.wants/omnigent.service"
 
 echo "== Host do Omnigent (servico) + recarga automatica ao fazer login nas CLIs"
 install -d "$HOME/.local/bin" "$HOME/.claude" "$HOME/.codex" "$HOME/.gemini/antigravity-cli"   # PathChanged exige o diretorio
-for f in ia-wsl-omni-port ia-wsl-host-run ia-wsl-omni-restart ia-wsl-login; do install -m755 "$SELF_DIR/$f" "$HOME/.local/bin/$f"; done
+# host-run, login e collector-run tambem vem da personalizacao (com contas extras): se ela ja
+# estiver instalada, nao sobrescrever.
+PERSONALIZADO="$(find "$OMNI_ENV/lib" -name '*.orig-troca-agente' -print -quit)"
+instala_base() { # origem nome
+  if [ -n "$PERSONALIZADO" ] && [ -e "$HOME/.local/bin/$2" ]; then return 0; fi
+  install -m755 "$SELF_DIR/$1" "$HOME/.local/bin/$2"
+}
+for f in ia-wsl-omni-port ia-wsl-omni-restart; do install -m755 "$SELF_DIR/$f" "$HOME/.local/bin/$f"; done
+for f in ia-wsl-host-run ia-wsl-login; do instala_base "$f" "$f"; done
 cat > "$UD/omnigent-host.service" <<'UNIT'
 [Unit]
 Description=Omnigent host daemon (conecta ao servidor desta distro)
@@ -113,20 +121,6 @@ UNIT
 ln -sf "$UD/omnigent-host.service" "$UD/default.target.wants/omnigent-host.service"
 ln -sf "$UD/omnigent-host-reload.path" "$UD/default.target.wants/omnigent-host-reload.path"
 
-echo "== Traducao pt-BR + Omnigent personalizado"
-sed "s#^REPO=.*#REPO='$REPO'#" "$SELF_DIR/ia-wsl-personalizar" > "$HOME/.local/bin/ia-wsl-personalizar"
-chmod 755 "$HOME/.local/bin/ia-wsl-personalizar"
-"$HOME/.local/bin/ia-wsl-personalizar" || echo "AVISO: seguindo com o Omnigent original." >&2
-cat > "$HOME/.local/bin/ia-wsl-patch-ui" <<'PATCH'
-#!/usr/bin/env bash
-# Reaplica a traducao, o nome de exibicao (le o nome do chfn) e a personalizacao. Reinicia o Omnigent.
-RC=0; "$HOME/.local/bin/ia-wsl-personalizar" || RC=$?
-systemctl --user restart omnigent.service
-echo "Atualize o navegador com Ctrl+Shift+R."
-exit $RC
-PATCH
-chmod +x "$HOME/.local/bin/ia-wsl-patch-ui"
-
 echo "== Extensao Uso + coletor + status line"
 EXT_TMP="$(mktemp -d)"; cp -r "$REPO/extensions/omnigent-uso" "$EXT_TMP/"   # o repo e somente leitura; o build escreve egg-info
 uv pip install --python "$OMNI_ENV/bin/python" --reinstall-package ia-wsl-omnigent-uso "$EXT_TMP/omnigent-uso"
@@ -134,13 +128,29 @@ rm -rf "$EXT_TMP"
 CD="$HOME/.local/share/ia-wsl/usage-collector"; install -d "$CD"
 install -m644 "$REPO/services/usage-collector/collector.py" "$REPO/services/usage-collector/usage_codec.py" "$CD/"
 install -m755 "$REPO/services/usage-collector/statusline.sh" "$HOME/.local/bin/ia-wsl-usage-statusline"
-install -m755 "$SELF_DIR/ia-wsl-collector-run" "$HOME/.local/bin/ia-wsl-collector-run"
+instala_base ia-wsl-collector-run ia-wsl-collector-run
 S="$HOME/.claude/settings.json"
 jq --arg c "$HOME/.local/bin/ia-wsl-usage-statusline" \
   'if has("statusLine") then . else . + {statusLine: {type: "command", command: $c}} end' "$S" > "$S.tmp" && mv "$S.tmp" "$S"
 cp "$REPO/services/usage-collector/ia-wsl-usage-collector.service" "$UD/"
 sed -i -e 's#^ExecStart=.*#ExecStart=%h/.local/bin/ia-wsl-collector-run#' -e '/^PrivateTmp=/d' "$UD/ia-wsl-usage-collector.service"   # PrivateTmp impede 'ss -p' no wrapper
 ln -sf "$UD/ia-wsl-usage-collector.service" "$UD/default.target.wants/ia-wsl-usage-collector.service"
+echo "== Traducao pt-BR + Omnigent personalizado"
+sed "s#^REPO=.*#REPO='$REPO'#" "$SELF_DIR/ia-wsl-personalizar" > "$HOME/.local/bin/ia-wsl-personalizar"
+chmod 755 "$HOME/.local/bin/ia-wsl-personalizar"
+RC=0; "$HOME/.local/bin/ia-wsl-personalizar" || RC=$?
+case $RC in 0|3) ;; *) echo "AVISO: seguindo com o Omnigent original." >&2 ;; esac
+cat > "$HOME/.local/bin/ia-wsl-patch-ui" <<'PATCH'
+#!/usr/bin/env bash
+# Reaplica a traducao, o nome de exibicao (le o nome do chfn) e a personalizacao. Reinicia o Omnigent.
+RC=0; "$HOME/.local/bin/ia-wsl-personalizar" || RC=$?
+[ $RC -eq 3 ] && exit 0   # instalada fora do IA-wsl: nada mudou, nao reinicia
+systemctl --user restart omnigent.service
+echo "Atualize o navegador com Ctrl+Shift+R."
+exit $RC
+PATCH
+chmod +x "$HOME/.local/bin/ia-wsl-patch-ui"
+
 if systemctl --user daemon-reload 2>/dev/null; then
   systemctl --user enable ia-wsl-usage-collector.service >/dev/null 2>&1 || true
   systemctl --user enable omnigent-host.service omnigent-host-reload.path >/dev/null 2>&1 || true

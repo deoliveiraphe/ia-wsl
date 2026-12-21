@@ -24,7 +24,7 @@ Set-Location $env:USERPROFILE
 # ===========================================================================
 # 1. Clonar
 if (Test-Path .\ia-wsl) { Write-Host "A pasta `ia-wsl` já existe: apague-a ou use-a" -ForegroundColor Red; return }
-git clone --branch v1.0.6 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
+git clone --branch v1.0.7 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
 if ($LASTEXITCODE -ne 0) { Write-Host "Falha no clone" -ForegroundColor Red; return }
 Set-Location .\ia-wsl
 
@@ -90,10 +90,10 @@ Set-Location $env:USERPROFILE
 ```
 
 ### 2. Clonar a versão
-Baixa a versão `v1.0.6` do repositório e entra na pasta.
+Baixa a versão `v1.0.7` do repositório e entra na pasta.
 
 ```powershell
-git clone --branch v1.0.6 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
+git clone --branch v1.0.7 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
 Set-Location .\ia-wsl
 ```
 
@@ -227,7 +227,7 @@ Atualiza a distro já criada para uma versão nova do repositório, sem recriá-
 
 ```powershell
 git -C "$env:USERPROFILE\ia-wsl" fetch --tags
-git -C "$env:USERPROFILE\ia-wsl" checkout v1.0.6
+git -C "$env:USERPROFILE\ia-wsl" checkout v1.0.7
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\ia-wsl\windows\new-distro.ps1" -Name ia-wsl -Update
 wsl --terminate ia-wsl
 ```
@@ -247,9 +247,10 @@ Para atualizar uma ferramenta, altere `versions.env` e rode `sudo bash /opt/ia-w
 Menu lateral "Uso": limites de 5 h e semanal do Claude Code, Codex e agy (como o `/usage`), atualizados a cada 30 s por `ia-wsl-usage-collector.service`. O Claude só informa durante sessões interativas; aparece um projeto "uso1 ..." na lista (veja `extensions/omnigent-uso/README.md`). A status line do Claude é configurada só se você ainda não tiver uma.
 
 ## Omnigent personalizado
-O instalador coloca o Omnigent 0.26.0 oficial (PyPI) e aplica por cima o [omnigent-personalizado](https://github.com/deoliveiraphe/omnigent-personalizado): "Trocar de agente…", histórico no Antigravity, instalação de agentes pela interface e várias contas do Claude (`ia-wsl-claude-perfil`).
+O instalador coloca o Omnigent 0.26.0 oficial (PyPI) e aplica por cima o [omnigent-personalizado](https://github.com/deoliveiraphe/omnigent-personalizado): "Trocar de agente…", histórico, modelos e modos de permissão no Antigravity, ordenação das conversas, instalação de agentes pela interface e várias contas do Claude (`ia-wsl-claude-perfil`).
 - O commit usado é fixo: `OMNIGENT_PERSONALIZADO_REF` em `bootstrap/versions.env`. Mudanças novas naquele repositório só entram quando você troca esse valor.
 - Se o download ou o patch falhar, o Omnigent fica sem a personalização, o resto segue e o `verify.sh` mostra `FALHA personaliz`. Para tentar de novo: `ia-wsl-patch-ui` (reinicia o Omnigent e derruba as sessões abertas).
+- Se você atualizar a personalização por fora (com o `instalar.sh` daquele repositório), o IA-wsl passa a não tocar nela: `ia-wsl-patch-ui` e `-Update` a mantêm, e o `verify.sh` mostra "instalada fora do IA-wsl".
 - Para trocar a `OMNIGENT_VERSION`, a personalização precisa ser revista antes: ela só aceita a 0.26.0.
 
 ## Tradução pt-BR da UI
@@ -277,7 +278,7 @@ URLs de workspace, tokens e e-mails ficam só na sua máquina (`~/.databrickscfg
 ## Testar numa máquina que já tem outra distro WSL
 - Use outro nome (`-Name ia-wsl-teste`); o script aborta se o nome já existir. Não use `-KeepAlive` em teste.
 - As distros WSL2 compartilham a rede da VM: se a 6767 estiver ocupada pela outra distro, o Omnigent sobe em outra porta. Veja com `omnigent server status`.
-- O usuário criado usa UID 4000 para não colidir com o UID 1000 da outra distro (systemd compartilha o cgroup).
+- Cada distro criada recebe um número de usuário (UID) sorteado, porque as distros compartilham o cgroup e dois UIDs iguais impedem os serviços de subir. Uma distro já criada não muda de UID: duas criadas até a v1.0.6 usam 4000 e não funcionam juntas.
 - Remover o teste: `wsl --unregister ia-wsl-teste`.
 
 ## Desinstalar / começar de novo

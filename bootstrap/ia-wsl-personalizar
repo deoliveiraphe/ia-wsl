@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Traducao pt-BR + Omnigent personalizado (github.com/deoliveiraphe/omnigent-personalizado),
 # no commit fixado em versions.env. Idempotente. Nao reinicia nada.
-# Sai com erro se a personalizacao nao entrar; nesse caso o Omnigent segue original (so traduzido).
+# Uso: ia-wsl-personalizar           aplica
+#      ia-wsl-personalizar --estado  so informa: ausente | fixada | anterior | externa
+# Saida: 0 aplicado; 1 nao aplicado; 3 instalada fora do IA-wsl (nada e alterado).
 set -uo pipefail
 REPO=/opt/ia-wsl   # o 10-user.sh troca pelo caminho real do repo
 . "$REPO/bootstrap/versions.env" || exit 1
@@ -12,30 +14,60 @@ DIR="$HOME/.local/share/ia-wsl/omnigent-personalizado"
 REF="$OMNIGENT_PERSONALIZADO_REF"
 PATCH="$DIR/patches/troca-agente/apply.py"
 
+tem_ref() { git -C "$DIR" cat-file -e "$REF^{commit}" 2>/dev/null; }
+
+# Arquivos que o patch alterou (nomes) + conteudo dos .py. Nao depende do nome de exibicao.
+impressao() {
+  (cd "$PKG" && find . -name '*.orig-troca-agente' | LC_ALL=C sort | while read -r b; do
+    f=${b%.orig-troca-agente}
+    case $f in *.py) sha256sum "$f" ;; *) echo "$f" | sed 's/-[A-Za-z0-9_-]\{8\}\.js$/.js/' ;; esac
+  done) | sha256sum | cut -c1-16
+}
+
+estado() {
+  [ -n "$(find "$PKG" -name '*.orig-troca-agente' -print -quit)" ] || { echo ausente; return; }
+  local fp; fp="$(impressao)"
+  case " $OMNIGENT_PERSONALIZADO_ANTERIORES " in *" $fp "*) echo anterior; return ;; esac
+  [ "$fp" = "$OMNIGENT_PERSONALIZADO_IMPRESSAO" ] || { echo externa; return; }
+  # Mesmos .py: ainda pode haver mudanca feita so na interface por fora.
+  if tem_ref && [ "$(git -C "$DIR" rev-parse HEAD)" = "$REF" ] && grep -q OmniTrocaAgente "$PKG"/server/static/web-ui/assets/index-*.js \
+     && python3 -I "$PATCH" "$PKG" --dry-run 2>&1 | grep -qv '^ja aplicado'; then echo externa; return; fi
+  echo fixada
+}
+
 # 1. Baixar o commit fixado (pula se ja estiver aqui). Sem rede, usa a copia anterior, se houver.
-[ -d "$DIR/.git" ] || git init -q "$DIR" || exit 1
-if ! git -C "$DIR" cat-file -e "$REF^{commit}" 2>/dev/null; then
-  GIT_TERMINAL_PROMPT=0 git -C "$DIR" fetch -q --depth 1 "$OMNIGENT_PERSONALIZADO_URL" "$REF" \
-    || echo "AVISO: nao consegui baixar $OMNIGENT_PERSONALIZADO_URL ($REF)." >&2
+baixar() {
+  [ -d "$DIR/.git" ] || git init -q "$DIR" || return 1
+  tem_ref || GIT_TERMINAL_PROMPT=0 git -C "$DIR" fetch -q --depth 1 "$OMNIGENT_PERSONALIZADO_URL" "$REF" \
+    || { echo "AVISO: nao consegui baixar $OMNIGENT_PERSONALIZADO_URL ($REF)." >&2; return 1; }
+  git -C "$DIR" checkout -qf --detach "$REF"
+}
+
+case "${1:-}" in --estado) estado; exit 0 ;; "") ;; *) sed -n '4,6p' "$0"; exit 2 ;; esac
+
+TEM=0; baixar && TEM=1
+E="$(estado)"
+if [ "$E" = externa ]; then
+  echo "Personalizacao instalada fora do IA-wsl: nada foi alterado." >&2
+  echo "Para atualiza-la, use o instalar.sh do omnigent-personalizado." >&2
+  exit 3
+fi
+if [ "$E" != ausente ] && [ $TEM -eq 0 ]; then
+  echo "AVISO: sem o commit fixado; a instalacao atual foi mantida." >&2; exit 1
 fi
 
-# 2. Desfazer o patch com a MESMA versao que o aplicou, antes de trocar de commit.
-[ ! -f "$PATCH" ] || python3 -I "$PATCH" "$PKG" --revert || exit 1
-if git -C "$DIR" cat-file -e "$REF^{commit}" 2>/dev/null; then
-  git -C "$DIR" checkout -qf --detach "$REF" || exit 1
-fi
+# 2. Desfazer o patch antes da traducao, que refaz a interface a partir do original.
+[ "$E" = ausente ] || python3 -I "$PATCH" "$PKG" --revert || exit 1
 
-# 3. Traducao: sempre antes do patch, porque ela refaz a interface a partir do original.
+# 3. Traducao.
 NAME="$(getent passwd "$(id -un)" | cut -d: -f5 | cut -d, -f1)"
 python3 -I "$REPO/patches/omnigent-pt-br/apply.py" "$PKG" ${NAME:+--display-name "$NAME"} \
   || echo "AVISO: patch pt-BR falhou; a interface segue em ingles." >&2
 
 # 4. Personalizacao.
-if [ ! -f "$DIR/instalar.sh" ]; then
+if [ $TEM -eq 0 ]; then
   echo "AVISO: Omnigent SEM a personalizacao. Rode ia-wsl-patch-ui para tentar de novo." >&2; exit 1
 fi
 # Na 1a instalacao o systemd de usuario ainda nao subiu: o daemon-reload nao pode abortar o instalar.sh.
 systemctl() { command systemctl "$@" 2>/dev/null || true; }; export -f systemctl
-if ! bash "$DIR/instalar.sh"; then
-  echo "AVISO: a personalizacao falhou; Omnigent segue original." >&2; exit 1
-fi
+bash "$DIR/instalar.sh" || { echo "AVISO: a personalizacao falhou; Omnigent segue original." >&2; exit 1; }

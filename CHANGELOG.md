@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.7
+- Personalizacao fixada em `20f19db`: modelos e modos de permissao do Antigravity, botao Ordenar, correcao dos reinicios do host.
+- Distro nova recebe UID sorteado: uma segunda distro passa a subir os servicos.
+- Personalizacao instalada por fora do IA-wsl nao e mais alterada.
+- O instalador nao sobrescreve mais os scripts da personalizacao; coletor de uso le o `agy`.
+
 ## v1.0.6
 - Omnigent personalizado: por cima do 0.26.0 oficial, aplica `deoliveiraphe/omnigent-personalizado` no commit fixado em `versions.env`.
 - `ia-wsl-patch-ui` reaplica a traducao e a personalizacao na ordem certa.
