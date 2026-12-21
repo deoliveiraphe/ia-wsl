@@ -1,8 +1,9 @@
-# Versoes da v1.0.2 (fonte: `bootstrap/versions.env`)
+# Versoes da v1.0.6 (fonte: `bootstrap/versions.env`)
 
 | Ferramenta | Versao | Como e fixada | Autoupdate |
 |---|---|---|---|
 | Omnigent | 0.26.0 | `uv tool install "omnigent[databricks]==0.26.0"` (Python 3.12) | n/a |
+| Omnigent personalizado | commit `334441ca` | `OMNIGENT_PERSONALIZADO_REF` (patch sobre o Omnigent 0.26.0) | n/a |
 | Claude Code | 2.1.351 | instalador nativo `bash -s 2.1.351` | desligado (`DISABLE_AUTOUPDATER=1` em `~/.claude/settings.json` e no bash) |
 | Codex CLI | 0.178.0 | `npm i -g @openai/codex@0.178.0` | npm nao atualiza; aviso de update desligado em `~/.codex/config.toml` |
 | Databricks CLI | 1.32.0 | instalador da tag `setup-cli` v1.32.0 | n/a |

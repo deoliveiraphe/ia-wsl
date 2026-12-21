@@ -54,7 +54,6 @@ command -v agy >/dev/null || curl -fsSL https://antigravity.google/cli/install.s
 echo "== Omnigent $OMNIGENT_VERSION (extra databricks, python 3.12)"
 uv tool list 2>/dev/null | grep -q "^omnigent v$OMNIGENT_VERSION" || uv tool install --force --python 3.12 "omnigent[databricks]==$OMNIGENT_VERSION"
 OMNI_ENV="$(uv tool dir)/omnigent"
-OMNI_PKG="$(ls -d "$OMNI_ENV"/lib/python3.12/site-packages/omnigent)"
 echo "== Omnigent como servico systemd de usuario (sobe com a distro)"
 UD="$HOME/.config/systemd/user"; mkdir -p "$UD/default.target.wants"
 cat > "$UD/omnigent.service" <<'UNIT'
@@ -114,22 +113,17 @@ UNIT
 ln -sf "$UD/omnigent-host.service" "$UD/default.target.wants/omnigent-host.service"
 ln -sf "$UD/omnigent-host-reload.path" "$UD/default.target.wants/omnigent-host-reload.path"
 
-echo "== Traducao pt-BR da UI do Omnigent"
-DISPLAY_NAME="$(getent passwd "$(id -un)" | cut -d: -f5 | cut -d, -f1)"
-if ! python3 -I "$REPO/patches/omnigent-pt-br/apply.py" "$OMNI_PKG" ${DISPLAY_NAME:+--display-name "$DISPLAY_NAME"}; then
-  echo "AVISO: patch pt-BR falhou; o Omnigent segue em ingles." >&2
-fi
-install -d "$HOME/.local/bin"
+echo "== Traducao pt-BR + Omnigent personalizado"
+sed "s#^REPO=.*#REPO='$REPO'#" "$SELF_DIR/ia-wsl-personalizar" > "$HOME/.local/bin/ia-wsl-personalizar"
+chmod 755 "$HOME/.local/bin/ia-wsl-personalizar"
+"$HOME/.local/bin/ia-wsl-personalizar" || echo "AVISO: seguindo com o Omnigent original." >&2
 cat > "$HOME/.local/bin/ia-wsl-patch-ui" <<'PATCH'
 #!/usr/bin/env bash
-# Reaplica a traducao pt-BR e o nome de exibicao (le o nome do chfn). Reinicia o Omnigent.
-set -e
-export PATH="$HOME/.local/bin:$HOME/.local/share/fnm:$PATH"; eval "$(fnm env --shell bash 2>/dev/null)" || true
-PKG="$(ls -d "$(uv tool dir)"/omnigent/lib/python3.12/site-packages/omnigent)"
-NAME="$(getent passwd "$(id -un)" | cut -d: -f5 | cut -d, -f1)"
-python3 -I /opt/ia-wsl/patches/omnigent-pt-br/apply.py "$PKG" ${NAME:+--display-name "$NAME"}
+# Reaplica a traducao, o nome de exibicao (le o nome do chfn) e a personalizacao. Reinicia o Omnigent.
+RC=0; "$HOME/.local/bin/ia-wsl-personalizar" || RC=$?
 systemctl --user restart omnigent.service
-echo "Pronto. Atualize o navegador com Ctrl+Shift+R."
+echo "Atualize o navegador com Ctrl+Shift+R."
+exit $RC
 PATCH
 chmod +x "$HOME/.local/bin/ia-wsl-patch-ui"
 

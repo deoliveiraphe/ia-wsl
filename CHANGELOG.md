@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.6
+- Omnigent personalizado: por cima do 0.26.0 oficial, aplica `deoliveiraphe/omnigent-personalizado` no commit fixado em `versions.env`.
+- `ia-wsl-patch-ui` reaplica a traducao e a personalizacao na ordem certa.
+- `verify.sh` confere a personalizacao (`personaliz`).
+
 ## v1.0.5
 - Chrome com janela no WSLg: instala os drivers graficos Mesa (`libgl1-mesa-dri`, `libegl-mesa0`, `libglx-mesa0`, `mesa-vulkan-drivers`, `mesa-utils`...) e `wl-clipboard`. Sem eles o Chrome abria sem mostrar a janela.
 - `verify.sh` confere os drivers Mesa.

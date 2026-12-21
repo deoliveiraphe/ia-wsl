@@ -48,6 +48,9 @@ svc uso-svc bash -c 'systemctl --user is-active ia-wsl-usage-collector.service'
 chk uso-ext bash -c '"$(uv tool dir)/omnigent/bin/python" -c "import importlib.metadata as m; print(m.version(\"ia-wsl-omnigent-uso\"))"'
 chk statusline bash -c 'jq -e ".statusLine.command" "$HOME/.claude/settings.json" && jq -e ".env.DISABLE_AUTOUPDATER == \"1\"" "$HOME/.claude/settings.json"'
 chk patch-ui bash -c 'grep -rl "Nova sess" "$(uv tool dir)"/omnigent/lib/python3.12/site-packages/omnigent/server/static/web-ui/assets | head -1 | grep .'
+chk personaliz bash -c 'P="$(uv tool dir)/omnigent/lib/python3.12/site-packages/omnigent"; D="$HOME/.local/share/ia-wsl/omnigent-personalizado"
+  [ "$(git -C "$D" rev-parse HEAD 2>/dev/null)" = "$1" ] && grep -q OmniTrocaAgente "$P"/server/static/web-ui/assets/index-*.js && grep -q _stage_agy_carried_history "$P/runner/native/orchestration.py" \
+    && echo "commit ${1:0:8}" || { echo "nao aplicada: rode ia-wsl-patch-ui"; exit 1; }' _ "$OMNIGENT_PERSONALIZADO_REF"
 chk apt-hold bash -c 'apt-mark showhold | grep -c . | grep -v "^0$"'
 svc linger bash -c 'loginctl show-user "$(id -un)" -p Linger | grep -x Linger=yes'
 exact databricks "$DATABRICKS_VERSION" databricks --version
