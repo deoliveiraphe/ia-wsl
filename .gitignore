@@ -9,3 +9,11 @@
 __pycache__/
 *.orig
 node_modules/
+
+# Segurança e sistema (padronização)
+.env.local
+.env.*.local
+*.pem
+*.key
+.DS_Store
+Thumbs.db

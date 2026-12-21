@@ -1,8 +1,16 @@
-# IA-wsl
+# IA WSL — Ambiente WSL 2 Padronizado para IA
 
-Distro WSL padrão: Ubuntu 26.04 + systemd, bash limpo, Node (fnm+pnpm), Python (uv, pipx), Docker CE,
-Chrome headless + fontes, gh/glab/jq, CLIs de IA (Claude Code, Codex, Antigravity `agy`, Omnigent) e Databricks CLI.
-Sem agentes, skills, credenciais ou configs pessoais.
+> Distro WSL 2 (Ubuntu 26.04) pronta para desenvolvimento com systemd, Node, Python (`uv`), Docker CE, Chrome headless, `gh`/`glab`, Databricks CLI e CLIs de IA (Claude Code, Codex, Antigravity `agy` e Omnigent).
+
+![Ubuntu 26.04](https://img.shields.io/badge/Ubuntu-26.04_WSL2-E95420?style=flat-square&logo=ubuntu&logoColor=white)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-CE-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Shell](https://img.shields.io/badge/Shell-Bash_%26_PowerShell-4EAA25?style=flat-square&logo=gnu-bash&logoColor=white)
+[![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-green?style=flat-square)](LICENSE)
+
+Sem agentes pré-configurados, skills, credenciais ou configurações pessoais no repositório.
+
+---
 
 ## Instalação rápida (copiar e colar no PowerShell)
 
@@ -15,10 +23,10 @@ Set-Location $env:USERPROFILE
 
 # ===========================================================================
 # 1. Clonar
-if (Test-Path .\IA-wsl) { Write-Host "A pasta IA-wsl já existe: apague-a ou use-a" -ForegroundColor Red; return }
-git clone --branch v1.0.6 --depth 1 https://github.com/deoliveiraphe/IA-wsl.git
+if (Test-Path .\ia-wsl) { Write-Host "A pasta `ia-wsl` já existe: apague-a ou use-a" -ForegroundColor Red; return }
+git clone --branch v1.0.6 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
 if ($LASTEXITCODE -ne 0) { Write-Host "Falha no clone" -ForegroundColor Red; return }
-Set-Location .\IA-wsl
+Set-Location .\ia-wsl
 
 # ===========================================================================
 # 2. Instalar
@@ -85,11 +93,11 @@ Set-Location $env:USERPROFILE
 Baixa a versão `v1.0.6` do repositório e entra na pasta.
 
 ```powershell
-git clone --branch v1.0.6 --depth 1 https://github.com/deoliveiraphe/IA-wsl.git
-Set-Location .\IA-wsl
+git clone --branch v1.0.6 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
+Set-Location .\ia-wsl
 ```
 
-Se a pasta `IA-wsl` já existir, apague antes, a partir de `$env:USERPROFILE`: `Remove-Item -Recurse -Force $env:USERPROFILE\IA-wsl`.
+Se a pasta `ia-wsl` já existir, apague antes, a partir de `$env:USERPROFILE`: `Remove-Item -Recurse -Force $env:USERPROFILE\ia-wsl`.
 
 ### 3. Instalar
 Cria a distro `ia-wsl` e roda o bootstrap. Leva ~13 min de download e ~5 min de instalação.
@@ -103,10 +111,10 @@ powershell -ExecutionPolicy Bypass -File .\windows\new-distro.ps1 -Name ia-wsl -
 - `-InstallDir` (opcional): pasta onde fica o disco da distro. Padrão: `%LOCALAPPDATA%\wsl\ia-wsl`.
 - Se `wsl --install` falhar (ex.: 403 em rede corporativa), o script baixa o Ubuntu 26.04 oficial sozinho e usa `wsl --import`.
 
-**Atenção:** rode o comando **de dentro da pasta IA-wsl** (passo 2). Se aparecer `O argumento '.\windows\new-distro.ps1' ... não existe` seguido de `Windows PowerShell Copyright`, você estava na pasta errada e abriu um PowerShell dentro de outro. Digite `exit` e use o caminho completo:
+**Atenção:** rode o comando **de dentro da pasta `ia-wsl`** (passo 2). Se aparecer `O argumento '.\windows\new-distro.ps1' ... não existe` seguido de `Windows PowerShell Copyright`, você estava na pasta errada e abriu um PowerShell dentro de outro. Digite `exit` e use o caminho completo:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\IA-wsl\windows\new-distro.ps1" -Name ia-wsl -FullName "Seu Nome"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\ia-wsl\windows\new-distro.ps1" -Name ia-wsl -FullName "Seu Nome"
 ```
 
 ### 4. Conferir
@@ -136,7 +144,7 @@ A `ia-wsl` aparece com `*` na lista. Para outros programas:
 Registra uma tarefa que inicia a distro no logon do Windows (sem janela, sem admin).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\IA-wsl\windows\new-distro.ps1" -Name ia-wsl -OnlyKeepAlive
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\ia-wsl\windows\new-distro.ps1" -Name ia-wsl -OnlyKeepAlive
 ```
 
 Recomendamos criar (ou editar) `%USERPROFILE%\.wslconfig` para o Windows não encerrar a VM por ociosidade. Se a TI gerencia esse arquivo, combine com ela:
@@ -218,9 +226,9 @@ Tabela de comandos e o atalho `ia-wsl-login` (menu, `--status`, `--all`) estão 
 Atualiza a distro já criada para uma versão nova do repositório, sem recriá-la (dados e logins ficam). Funciona também em clone feito com `--depth 1`. No PowerShell:
 
 ```powershell
-git -C "$env:USERPROFILE\IA-wsl" fetch --tags
-git -C "$env:USERPROFILE\IA-wsl" checkout v1.0.6
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\IA-wsl\windows\new-distro.ps1" -Name ia-wsl -Update
+git -C "$env:USERPROFILE\ia-wsl" fetch --tags
+git -C "$env:USERPROFILE\ia-wsl" checkout v1.0.6
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\ia-wsl\windows\new-distro.ps1" -Name ia-wsl -Update
 wsl --terminate ia-wsl
 ```
 
@@ -283,13 +291,13 @@ Depois, apague tudo. O bloco abaixo **apaga tudo que estiver dentro da distro, s
 
 ```powershell
 # 1. Remover a tarefa que mantém a distro ligada (se criou no passo 6)
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\IA-wsl\windows\new-distro.ps1" -Name ia-wsl -RemoveKeepAlive
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\ia-wsl\windows\new-distro.ps1" -Name ia-wsl -RemoveKeepAlive
 # 2. Desligar e apagar a distro (APAGA TUDO que estiver dentro dela, sem volta)
 wsl --terminate ia-wsl
 wsl --unregister ia-wsl
 # 3. Apagar a pasta do disco e o clone
 Remove-Item -Recurse -Force "$env:LOCALAPPDATA\wsl\ia-wsl" -ErrorAction SilentlyContinue
-Remove-Item -Recurse -Force "$env:USERPROFILE\IA-wsl" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$env:USERPROFILE\ia-wsl" -ErrorAction SilentlyContinue
 # 4. (Se ela era a padrão) escolher outra distro padrão
 wsl -l -v
 wsl --set-default <outra-distro>
@@ -298,3 +306,19 @@ wsl --set-default <outra-distro>
 Se você usou `-InstallDir` no passo 3, ajuste o caminho do passo 3 para a pasta escolhida.
 
 Para reinstalar, volte ao [passo 1](#1-abrir-o-powershell-e-ir-para-a-pasta-do-usuário).
+
+---
+
+## Fluxo de Branches
+
+Este repositório adota o fluxo padrão com branches protegidas:
+
+- **`main`** — versão estável / produção (protegida contra push direto e force-push)
+- **`dev`** — branch de integração e desenvolvimento contínuo (protegida)
+- **`feat/*`**, **`fix/*`**, **`docs/*`**, **`chore/*`** — branches de trabalho criadas a partir de `dev` e integradas via Pull Request
+
+---
+
+## Licença
+
+Distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
