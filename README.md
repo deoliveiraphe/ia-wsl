@@ -24,7 +24,7 @@ Set-Location $env:USERPROFILE
 # ===========================================================================
 # 1. Clonar
 if (Test-Path .\ia-wsl) { Write-Host "A pasta `ia-wsl` já existe: apague-a ou use-a" -ForegroundColor Red; return }
-git clone --branch v1.0.7 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
+git clone --branch v1.0.8 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
 if ($LASTEXITCODE -ne 0) { Write-Host "Falha no clone" -ForegroundColor Red; return }
 Set-Location .\ia-wsl
 
@@ -90,10 +90,10 @@ Set-Location $env:USERPROFILE
 ```
 
 ### 2. Clonar a versão
-Baixa a versão `v1.0.7` do repositório e entra na pasta.
+Baixa a versão `v1.0.8` do repositório e entra na pasta.
 
 ```powershell
-git clone --branch v1.0.7 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
+git clone --branch v1.0.8 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
 Set-Location .\ia-wsl
 ```
 
@@ -227,7 +227,7 @@ Atualiza a distro já criada para uma versão nova do repositório, sem recriá-
 
 ```powershell
 git -C "$env:USERPROFILE\ia-wsl" fetch --tags
-git -C "$env:USERPROFILE\ia-wsl" checkout v1.0.7
+git -C "$env:USERPROFILE\ia-wsl" checkout v1.0.8
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\ia-wsl\windows\new-distro.ps1" -Name ia-wsl -Update
 wsl --terminate ia-wsl
 ```
