@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.8
+- Personalizacao: atualizar o patch nao estraga mais a copia do original (o `--reverter` volta a funcionar).
+- A conversao de CRLF nao altera mais os arquivos internos do git em `/opt/ia-wsl`.
+
 ## v1.0.7
 - Personalizacao fixada em `20f19db`: modelos e modos de permissao do Antigravity, botao Ordenar, correcao dos reinicios do host.
 - Distro nova recebe UID sorteado: uma segunda distro passa a subir os servicos.
