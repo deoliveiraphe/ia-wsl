@@ -24,7 +24,7 @@ Set-Location $env:USERPROFILE
 # ===========================================================================
 # 1. Clonar
 if (Test-Path .\ia-wsl) { Write-Host "A pasta `ia-wsl` já existe: apague-a ou use-a" -ForegroundColor Red; return }
-git clone --branch v1.0.8 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
+git clone --branch v1.0.9 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
 if ($LASTEXITCODE -ne 0) { Write-Host "Falha no clone" -ForegroundColor Red; return }
 Set-Location .\ia-wsl
 
@@ -90,10 +90,10 @@ Set-Location $env:USERPROFILE
 ```
 
 ### 2. Clonar a versão
-Baixa a versão `v1.0.8` do repositório e entra na pasta.
+Baixa a versão `v1.0.9` do repositório e entra na pasta.
 
 ```powershell
-git clone --branch v1.0.8 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
+git clone --branch v1.0.9 --depth 1 https://github.com/deoliveiraphe/ia-wsl.git
 Set-Location .\ia-wsl
 ```
 
@@ -227,7 +227,7 @@ Atualiza a distro já criada para uma versão nova do repositório, sem recriá-
 
 ```powershell
 git -C "$env:USERPROFILE\ia-wsl" fetch --tags
-git -C "$env:USERPROFILE\ia-wsl" checkout v1.0.8
+git -C "$env:USERPROFILE\ia-wsl" checkout v1.0.9
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\ia-wsl\windows\new-distro.ps1" -Name ia-wsl -Update
 wsl --terminate ia-wsl
 ```
@@ -247,7 +247,7 @@ Para atualizar uma ferramenta, altere `versions.env` e rode `sudo bash /opt/ia-w
 Menu lateral "Uso": limites de 5 h e semanal do Claude Code, Codex e agy (como o `/usage`), atualizados a cada 30 s por `ia-wsl-usage-collector.service`. O Claude só informa durante sessões interativas; aparece um projeto "uso1 ..." na lista (veja `extensions/omnigent-uso/README.md`). A status line do Claude é configurada só se você ainda não tiver uma.
 
 ## Omnigent personalizado
-O instalador coloca o Omnigent 0.26.0 oficial (PyPI) e aplica por cima o [omnigent-personalizado](https://github.com/deoliveiraphe/omnigent-personalizado): "Trocar de agente…", histórico, modelos e modos de permissão no Antigravity, ordenação das conversas, instalação de agentes pela interface e várias contas do Claude (`ia-wsl-claude-perfil`).
+O instalador coloca o Omnigent 0.26.0 oficial (PyPI) e aplica por cima o [omnigent-personalizado](https://github.com/deoliveiraphe/omnigent-personalizado): "Trocar de agente…", histórico, modelos e modos de permissão no Antigravity, ordenação das conversas, instalação de agentes pela interface, várias contas do Claude (`ia-wsl-claude-perfil`) e seletor exato de modelo/versão/esforço (`ia-wsl-claude-modelos`).
 - O commit usado é fixo: `OMNIGENT_PERSONALIZADO_REF` em `bootstrap/versions.env`. Mudanças novas naquele repositório só entram quando você troca esse valor.
 - Se o download ou o patch falhar, o Omnigent fica sem a personalização, o resto segue e o `verify.sh` mostra `FALHA personaliz`. Para tentar de novo: `ia-wsl-patch-ui` (reinicia o Omnigent e derruba as sessões abertas).
 - Se você atualizar a personalização por fora (com o `instalar.sh` daquele repositório), o IA-wsl passa a não tocar nela: `ia-wsl-patch-ui` e `-Update` a mantêm, e o `verify.sh` mostra "instalada fora do IA-wsl".

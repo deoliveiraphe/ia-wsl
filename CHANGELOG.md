@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.9
+- Personalizacao atualizada para `1a065fe`: seletor exato de modelo, versao e esforco do Claude; catalogo local de versoes (`ia-wsl-claude-modelos`).
+
 ## v1.0.8
 - Personalizacao: atualizar o patch nao estraga mais a copia do original (o `--reverter` volta a funcionar).
 - A conversao de CRLF nao altera mais os arquivos internos do git em `/opt/ia-wsl`.
